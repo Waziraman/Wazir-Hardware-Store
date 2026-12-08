@@ -1,0 +1,102 @@
+const statusOptions = ["pending", "processing", "completed", "cancelled"];
+
+export const resourceConfigs = {
+  products: {
+    endpoint: "products", title: "Products", singular: "Product", plural: "Products", kicker: "CATALOG",
+    description: "Manage your hardware catalog, pricing, and stock levels.",
+    formHint: "Add an item to your store catalog.", emptyDescription: "Add products to start managing your store.",
+    fields: [
+      { key: "name", label: "Product name", required: true, placeholder: "e.g. Claw hammer" },
+      { key: "sku", label: "SKU", placeholder: "e.g. TOOL-001" },
+      { key: "category_id", label: "Category", type: "select", optionsResource: "categories", hint: "Optional" },
+      { key: "price", label: "Selling price (PKR)", type: "number", required: true, step: "0.01", min: 0.01, hint: "Required. Enter the current price for this item." },
+      { key: "unit", label: "Sold by", type: "select", required: true, default: "piece", options: ["piece", "kg", "bag", "sheet", "liter", "pack", "set", "meter", "ton"] },
+      { key: "cost", label: "Unit cost (PKR)", type: "number", step: "0.01", min: 0 },
+      { key: "stock", label: "Opening stock", type: "number", min: 0, step: "1" },
+      { key: "reorder_level", label: "Low-stock threshold", type: "number", min: 0, step: "1" },
+      { key: "description", label: "Description", type: "textarea", wide: true },
+    ],
+    columns: [
+      { key: "name", label: "PRODUCT" }, { key: "sku", label: "SKU" }, { key: "category_id", label: "CATEGORY" },
+      { key: "price", label: "PRICE / UNIT", type: "currency", perUnit: true }, { key: "stock", label: "IN STOCK" }, { key: "reorder_level", label: "REORDER AT" },
+    ],
+  },
+  categories: {
+    endpoint: "categories", title: "Categories", singular: "Category", plural: "Categories", kicker: "ORGANIZATION",
+    description: "Group products into clear, easy-to-browse departments.",
+    formHint: "Create a product category.", emptyDescription: "Create a category to organize your catalog.",
+    fields: [
+      { key: "name", label: "Category name", required: true, placeholder: "e.g. Power tools" },
+      { key: "description", label: "Description", type: "textarea", wide: true },
+    ],
+    columns: [{ key: "name", label: "CATEGORY" }, { key: "description", label: "DESCRIPTION" }, { key: "created_at", label: "ADDED", type: "date" }],
+  },
+  customers: {
+    endpoint: "customers", title: "Customers", singular: "Customer", plural: "Customers", kicker: "RELATIONSHIPS",
+    description: "Keep customer contact details organized in one place.",
+    formHint: "Add a customer to your store directory.", emptyDescription: "Add your first customer to get started.",
+    fields: [
+      { key: "name", label: "Full name", required: true, placeholder: "Customer name" },
+      { key: "phone", label: "Phone", placeholder: "+92 300 0000000" },
+      { key: "email", label: "Email", type: "email", placeholder: "name@example.com" },
+      { key: "address", label: "Address", type: "textarea", wide: true },
+    ],
+    columns: [{ key: "name", label: "CUSTOMER" }, { key: "phone", label: "PHONE" }, { key: "email", label: "EMAIL" }, { key: "address", label: "ADDRESS" }],
+  },
+  suppliers: {
+    endpoint: "suppliers", title: "Suppliers", singular: "Supplier", plural: "Suppliers", kicker: "RELATIONSHIPS",
+    description: "Maintain supplier and representative contact information.",
+    formHint: "Add a supplier to your business directory.", emptyDescription: "Add suppliers to keep purchasing contacts close.",
+    fields: [
+      { key: "name", label: "Company name", required: true, placeholder: "Supplier company" },
+      { key: "contact_person", label: "Contact person", placeholder: "Representative name" },
+      { key: "phone", label: "Phone", placeholder: "+92 300 0000000" },
+      { key: "email", label: "Email", type: "email", placeholder: "sales@example.com" },
+      { key: "address", label: "Address", type: "textarea", wide: true },
+    ],
+    columns: [{ key: "name", label: "SUPPLIER" }, { key: "contact_person", label: "CONTACT" }, { key: "phone", label: "PHONE" }, { key: "email", label: "EMAIL" }],
+  },
+  orders: {
+    endpoint: "orders", title: "Orders", singular: "Order", plural: "Orders", kicker: "SALES",
+    description: "Track customer orders and their fulfillment status.",
+    formHint: "Record a customer order.", emptyDescription: "Create an order to keep track of store sales.",
+    fields: [
+      { key: "order_number", label: "Order number", required: true, placeholder: "e.g. ORD-1001" },
+      { key: "customer_id", label: "Customer", type: "select", optionsResource: "customers", hint: "Optional" },
+      { key: "order_date", label: "Order date", type: "date", required: true },
+      { key: "total", label: "Order total (PKR)", type: "number", required: true, min: 0, step: "0.01" },
+      { key: "status", label: "Status", type: "select", options: statusOptions, default: "pending" },
+      { key: "notes", label: "Notes", type: "textarea", wide: true },
+    ],
+    columns: [{ key: "order_number", label: "ORDER" }, { key: "customer_id", label: "CUSTOMER ID" }, { key: "order_date", label: "DATE", type: "date" }, { key: "total", label: "TOTAL", type: "currency" }, { key: "status", label: "STATUS" }],
+  },
+  purchases: {
+    endpoint: "purchases", title: "Purchases", singular: "Purchase", plural: "Purchases", kicker: "PROCUREMENT",
+    description: "Record incoming stock purchases and supplier invoices.",
+    formHint: "Record a supplier purchase.", emptyDescription: "Record your first purchase to keep supplier spending visible.",
+    fields: [
+      { key: "purchase_number", label: "Purchase number", required: true, placeholder: "e.g. PUR-1001" },
+      { key: "supplier_id", label: "Supplier", type: "select", optionsResource: "suppliers", hint: "Optional" },
+      { key: "purchase_date", label: "Purchase date", type: "date", required: true },
+      { key: "total", label: "Purchase total (PKR)", type: "number", required: true, min: 0, step: "0.01" },
+      { key: "status", label: "Status", type: "select", options: ["received", "pending", "cancelled"], default: "received" },
+      { key: "notes", label: "Notes", type: "textarea", wide: true },
+    ],
+    columns: [{ key: "purchase_number", label: "PURCHASE" }, { key: "supplier_id", label: "SUPPLIER ID" }, { key: "purchase_date", label: "DATE", type: "date" }, { key: "total", label: "TOTAL", type: "currency" }, { key: "status", label: "STATUS" }],
+  },
+  payments: {
+    endpoint: "payments", title: "Payments", singular: "Payment", plural: "Payments", kicker: "FINANCE",
+    description: "Log and review payments associated with orders or purchases.",
+    formHint: "Log a payment against one order or purchase.", emptyDescription: "Record payments to keep finances up to date.",
+    fields: [
+      { key: "reference", label: "Payment reference", required: true, placeholder: "e.g. PAY-1001" },
+      { key: "order_id", label: "Related order", type: "select", optionsResource: "orders", optionLabel: "order_number", hint: "Choose an order or a purchase, not both." },
+      { key: "purchase_id", label: "Related purchase", type: "select", optionsResource: "purchases", optionLabel: "purchase_number", hint: "Choose an order or a purchase, not both." },
+      { key: "payment_date", label: "Payment date", type: "date", required: true },
+      { key: "amount", label: "Amount (PKR)", type: "number", required: true, min: 0.01, step: "0.01" },
+      { key: "method", label: "Payment method", type: "select", options: ["cash", "card", "bank transfer", "cheque"], default: "cash" },
+      { key: "notes", label: "Notes", type: "textarea", wide: true },
+    ],
+    columns: [{ key: "reference", label: "REFERENCE" }, { key: "order_id", label: "ORDER ID" }, { key: "purchase_id", label: "PURCHASE ID" }, { key: "payment_date", label: "DATE", type: "date" }, { key: "amount", label: "AMOUNT", type: "currency" }, { key: "method", label: "METHOD" }],
+  },
+};
